@@ -70,41 +70,41 @@ fun ItemListScreen(
         viewModel.fetchData()
     }
 
-    val filteredItems by remember (items,query) {
-        derivedStateOf {
-            if(query.isBlank()) items
-            else items.filter {
-                it.name?.contains(query,ignorecase=true) == true
-            }
-        }
-    }
-    Column(modifier=Modifier.fillMaxSize()){
-        TextField(
-            value = query,
-            onValueChange = {
-                viewModel.updateSearchQuery(it)
-            },
-            modifier = Modifier.fillMaxWidth().padding(6.dp),
-            placeholder = {
-                Text("Search")
-            }
-        )
-        LazyColumn() {
-            if(filteredItems.isEmpty()){
-                item {
-                    Text(text = "No items found")
-                }
-            }
-            else{
-                items(filteredItems, key = {it.id}){
-                    item ->ItemCard(
-                        item = item,
-                        onClick = { onNavigateToDetail}
-                    )
-                }
-            }
-        }
-    }
+//    val filteredItems by remember (items,query) {
+//        derivedStateOf {
+//            if(query.isBlank()) items
+//            else items.filter {
+//                it.name?.contains(query,ignorecase=true) == true
+//            }
+//        }
+//    }
+//    Column(modifier=Modifier.fillMaxSize()){
+//        TextField(
+//            value = query,
+//            onValueChange = {
+//                viewModel.updateSearchQuery(it)
+//            },
+//            modifier = Modifier.fillMaxWidth().padding(6.dp),
+//            placeholder = {
+//                Text("Search")
+//            }
+//        )
+//        LazyColumn() {
+//            if(filteredItems.isEmpty()){
+//                item {
+//                    Text(text = "No items found")
+//                }
+//            }
+//            else{
+//                items(filteredItems, key = {it.id}){
+//                    item ->ItemCard(
+//                        item = item,
+//                        onClick = { onNavigateToDetail}
+//                    )
+//                }
+//            }
+//        }
+//    }
 
     if (navigate.value.isNotBlank()) {
         val currRoute = navController.currentDestination?.route.orEmpty()
