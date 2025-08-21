@@ -37,20 +37,23 @@ fun AppNavigation(
     viewModel: JarViewModel,
 ) {
     val navController = rememberNavController()
-    val navigate = remember { mutableStateOf<String>("") }
+   // val navigate = remember { mutableStateOf<String>("") }
 
     NavHost(modifier = modifier, navController = navController, startDestination = "item_list") {
         composable("item_list") {
             ItemListScreen(
                 viewModel = viewModel,
-                onNavigateToDetail = { selectedItem -> navigate.value = selectedItem },
-                navigate = navigate,
+                onNavigateToDetail = { navController.navigate("item_detail/$it") },
+               // navigate = navigate,
                 navController = navController
             )
         }
         composable("item_detail/{itemId}") { backStackEntry ->
             val itemId = backStackEntry.arguments?.getString("itemId")
-            ItemDetailScreen(itemId = itemId)
+            ItemDetailScreen(
+                itemId = itemId,
+                viewModel = viewModel
+            )
         }
     }
 }
@@ -59,70 +62,57 @@ fun AppNavigation(
 fun ItemListScreen(
     viewModel: JarViewModel,
     onNavigateToDetail: (String) -> Unit,
-    navigate: MutableState<String>,
+    //navigate: MutableState<String>,
     navController: NavHostController
 ) {
     val items = viewModel.listStringData.collectAsState()
     val query by viewModel.searchQuery.collectAsState()
 
 
-    LaunchedEffect(Unit){
+    LaunchedEffect(Unit) {
         viewModel.fetchData()
     }
 
-//    val filteredItems by remember (items,query) {
-//        derivedStateOf {
-//            if(query.isBlank()) items
-//            else items.filter {
-//                it.name?.contains(query,ignorecase=true) == true
-//            }
-//        }
-//    }
-//    Column(modifier=Modifier.fillMaxSize()){
-//        TextField(
-//            value = query,
-//            onValueChange = {
-//                viewModel.updateSearchQuery(it)
-//            },
-//            modifier = Modifier.fillMaxWidth().padding(6.dp),
-//            placeholder = {
-//                Text("Search")
-//            }
-//        )
-//        LazyColumn() {
-//            if(filteredItems.isEmpty()){
-//                item {
-//                    Text(text = "No items found")
-//                }
-//            }
-//            else{
-//                items(filteredItems, key = {it.id}){
-//                    item ->ItemCard(
-//                        item = item,
-//                        onClick = { onNavigateToDetail}
-//                    )
-//                }
-//            }
+
+//    if (navigate.value.isNotBlank()) {
+//        val currRoute = navController.currentDestination?.route.orEmpty()
+//        if (!currRoute.contains("item_detail")) {
+//            navController.navigate("item_detail/${navigate.value}")
 //        }
 //    }
 
-    if (navigate.value.isNotBlank()) {
-        val currRoute = navController.currentDestination?.route.orEmpty()
-        if (!currRoute.contains("item_detail")) {
-            navController.navigate("item_detail/${navigate.value}")
-        }
+    val filteredItems = if (query.isBlank()) {
+        items.value
+    } else {
+        items.value.filter { it.name.contains(query, ignoreCase = true) }
     }
-    LazyColumn(
+    Column(
         modifier = Modifier
             .fillMaxSize()
             .padding(16.dp)
     ) {
-        items(items.value) { item ->
-            ItemCard(
-                item = item,
-                onClick = { onNavigateToDetail(item.id) }
-            )
-            Spacer(modifier = Modifier.height(8.dp))
+        // Search bar
+        TextField(
+            value = query,
+            onValueChange = { viewModel.updateSearchQuery(it) },
+            label = { Text("Search...") },
+            modifier = Modifier.fillMaxWidth()
+        )
+
+        Spacer(modifier = Modifier.height(12.dp))
+
+        LazyColumn(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(16.dp)
+        ) {
+            items(filteredItems) { item ->
+                ItemCard(
+                    item = item,
+                    onClick = { onNavigateToDetail(item.id) }
+                )
+                Spacer(modifier = Modifier.height(8.dp))
+            }
         }
     }
 }
@@ -142,13 +132,46 @@ fun ItemCard(item: ComputerItem, onClick: () -> Unit) {
 }
 
 @Composable
-fun ItemDetailScreen(itemId: String?) {
-    // Fetch the item details based on the itemId
-    // Here, you can fetch it from the ViewModel or repository
-    Text(
-        text = "Item Details for ID: $itemId",
-        modifier = Modifier
-            .fillMaxSize()
-            .padding(16.dp)
-    )
+fun ItemDetailScreen(
+    itemId: String?,
+    viewModel: JarViewModel
+) {
+    val items by viewModel.listStringData.collectAsState()
+    val litem by viewModel.llistStringData.collectAsState()
+
+    // find the item with this id
+    val selectedItem = items.find { it.id == itemId }
+    val sitem = items.find{it.id==itemId}
+
+    if (selectedItem != null) {
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(16.dp)
+        ) {
+            Text(
+                text = "ID: ${sitem?.id}",
+                fontWeight = FontWeight.Bold
+            )
+            Spacer(modifier = Modifier.height(8.dp))
+            Text(text = "Name: ${selectedItem.name}")
+            Spacer(modifier = Modifier.height(8.dp))
+            Text(text = "Description: ${selectedItem.data?.description}") // assuming you have description
+            Spacer(modifier = Modifier.height(8.dp))
+            Text(text = "Price: ${selectedItem.data?.price}") // assuming you have price
+            Spacer(modifier = Modifier.height(8.dp))
+            Text(text = "Price: ${selectedItem.data?.color}")
+            Spacer(modifier = Modifier.height(8.dp))
+            Text(text = "Price: ${selectedItem.data?.capacity}")
+
+        }
+    } else {
+        Text(
+            text = "Item not found for ID: $itemId",
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(16.dp)
+        )
+    }
 }
+

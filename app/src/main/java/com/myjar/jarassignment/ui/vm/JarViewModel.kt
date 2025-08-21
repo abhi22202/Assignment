@@ -4,6 +4,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.myjar.jarassignment.createRetrofit
 import com.myjar.jarassignment.data.model.ComputerItem
+import com.myjar.jarassignment.data.model.ItemData
 import com.myjar.jarassignment.data.repository.JarRepository
 import com.myjar.jarassignment.data.repository.JarRepositoryImpl
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -17,6 +18,10 @@ class JarViewModel : ViewModel() {
     private val _listStringData = MutableStateFlow<List<ComputerItem>>(emptyList())
     val listStringData: StateFlow<List<ComputerItem>>
         get() = _listStringData
+
+    private val _llistStringData = MutableStateFlow<List<ItemData>>(emptyList())
+    val llistStringData: StateFlow<List<ItemData>>
+        get() = _llistStringData
 
     private val repository: JarRepository = JarRepositoryImpl(createRetrofit())
 
